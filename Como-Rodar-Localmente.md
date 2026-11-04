@@ -57,28 +57,34 @@ Conferir containers e migration aplicada:
 ```powershell
 docker compose ps
 docker compose exec backend alembic current
-# esperado: 0013_clans (head)
+# esperado: 0018_password_reset (head)
 ```
 
-## 5. Promover um usuário a ADMIN
+## 5. Conta inicial
 
-A conta de bootstrap (`BOOTSTRAP_ADMIN_EMAIL`/`BOOTSTRAP_ADMIN_PASSWORD`) já nasce `ADMIN`. A partir dela, promova outras contas pela página `/admin` (menu "ADMINISTRAÇÃO").
+A conta de `BOOTSTRAP_ADMIN_EMAIL` é criada no primeiro start e é dona das Agent Skills oficiais cadastradas pela seed. Desde 14/10/2026 não há papéis de usuário nem página de administração.
 
 ## 6. Rodar os testes
 
-A suíte do backend chama a OpenRouter de verdade — exige `OPENROUTER_API_KEY` real no ambiente ou no `.env` da raiz.
+**Backend:** os testes marcados com `llm` chamam a OpenRouter de verdade e exigem `OPENROUTER_API_KEY` real. O restante roda sem chave:
 
 ```powershell
 docker run --rm `
   --mount "type=bind,source=$((Get-Location).Path)\backend,target=/app" `
-  --env-file .env `
   -w /app `
   python:3.12-slim `
-  sh -c "pip install --no-cache-dir -r requirements-dev.txt && pytest -v"
+  sh -c "pip install --no-cache-dir -r requirements-dev.txt && pytest -m 'not llm' --cov=app --cov-report=term"
 ```
 
-Uma ou duas falhas isoladas por execução completa (que passam ao rodar isoladas de novo) são a instabilidade conhecida do modelo gratuito compartilhado, não regressão.
+**Frontend:**
+
+```powershell
+cd frontend
+npm ci
+npm test
+npm run coverage
+```
 
 ## CI automático
 
-Todo push/PR roda `ruff` + `mypy` (backend) e `tsc` + `vite build` (frontend) via GitHub Actions (`.github/workflows/ci.yml`) — [status atual](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/actions/workflows/ci.yml). A suíte de testes completa (LLM real) fica fora do CI de propósito — ver [[Validação e Núcleo Comum|Validacao-e-Nucleo-Comum]].
+Todo push e PR roda `ruff`, `mypy` e os testes do backend, além de `tsc`, build e testes do frontend, com as metas de cobertura (75% e 25%), via GitHub Actions (`.github/workflows/ci.yml`) — [status atual](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/actions/workflows/ci.yml).

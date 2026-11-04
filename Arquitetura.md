@@ -20,7 +20,7 @@ app/
 ├── agent_catalog/     catálogo de Agent Skills + cliente/servidores MCP
 ├── agent_manifest/    parsing e validação do manifesto modelo.md
 ├── api/                rotas REST por versão (v1)
-├── core/               config, segurança, rate limit, papéis (RBAC)
+├── core/               config, segurança, rate limit, métricas
 ├── db/                 seeds (conhecimento RAG, Agent Skills oficiais)
 ├── llm/                prompts e abstração de provedor de modelo
 ├── models/             tabelas SQLAlchemy
@@ -45,16 +45,18 @@ Usuário autenticado
   -> cada etapa vira um evento na timeline (RAG_RETRIEVAL_COMPLETED, AGENT_SKILL_SELECTED, ...)
 ```
 
-A execução exige um usuário autenticado com qualquer papel exceto `REVIEWER` (separação de funções: quem revisa não é quem produz), `LLM_ENABLED=true` e uma `OPENROUTER_API_KEY` válida real — **não existe provedor mock** em lugar nenhum do projeto.
+A execução exige um usuário autenticado, `LLM_ENABLED=true` e uma `OPENROUTER_API_KEY` válida. Ela roda em segundo plano, com até 3 skills ao mesmo tempo, e a tela acompanha o andamento pela linha do tempo. **Não existe provedor mock** na aplicação.
 
 ## Agent Skills: catálogo, execução, extensibilidade
 
-- Toda Agent Skill nasce `OFFICIAL` (visível/executável por qualquer usuário autenticado) por padrão. `PRIVATE` (só o dono + ADMIN) e `CLAN` (membros de um clã) existem como alternativas.
+- Toda Agent Skill nasce `OFFICIAL` (visível e executável por qualquer usuário autenticado) por padrão. `PRIVATE` (só o dono) e `CLAN` (membros de um clã) existem como alternativas.
 - Execução acontece via **MCP real** (SDK oficial `mcp`, não um contrato só inspirado no protocolo). O Orquestrador é cliente MCP (`agent_catalog/mcp_client.py`).
-- **Achado de arquitetura** (documentado durante a adição do 5º domínio): existem servidores MCP dedicados por domínio em `agent_catalog/mcp_servers/` (`LegacyCodeSkillExecutor` e análogos), mas eles só são selecionados para uma skill com `owner_id=None` — caminho que nenhum endpoint da API cria. Na prática, **toda** Agent Skill (as 10 oficiais incluídas) roda pelo servidor **genérico** (`GenericSkillExecutor`), orientado pelo campo `persona_instructions` do manifesto de cada skill.
-- Essa generalização é o que torna a extensibilidade plug-and-play barata: os domínios adicionados depois dos 3 originais (Segurança da Informação, e os 6 da leva mais recente) não exigiram nenhuma mudança no núcleo do Orquestrador — só um `Literal` novo, um corpus RAG e um manifesto. Ver [[Domínios de Agent Skills|Dominios-de-Agent-Skills]].
+- **Dois caminhos de execução:** Skills com dono rodam no servidor **genérico** (`GenericSkillExecutor`), guiado pela persona. As 4 oficiais originais ficam sem dono (`owner_id=None`) e rodam nos servidores MCP próprios de `agent_catalog/mcp_servers/` (`LegacyCodeSkillExecutor` e análogos). A escolha fica em `_module_for_skill`, em `mcp_client.py`.
+- Essa generalização é o que torna a extensibilidade plug-and-play barata: uma skill pode declarar qualquer área em texto livre, sem mudança no núcleo do Orquestrador.
 
 ## Pipeline RAG
+
+Detalhes em [[Pipeline de IA|Pipeline-de-IA]].
 
 - Ingestão de artefatos em `knowledge_chunks`, recuperação por similaridade de cosseno antes de cada chamada de modelo.
 - **Sem `pgvector`/índice ANN** — retrieval roda em memória, adequado ao volume da PoC; limite conhecido, não permanente.

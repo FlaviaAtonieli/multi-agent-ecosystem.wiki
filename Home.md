@@ -10,7 +10,8 @@ Uma arquitetura modular para registrar, selecionar, coordenar e auditar capacida
 |---|---|
 | [[Arquitetura]] | Componentes do sistema (Orquestrador, Agent Skills, RAG, Quality Gate, Model Gateway) e como se conectam |
 | [[Como Rodar Localmente|Como-Rodar-Localmente]] | Setup passo a passo com Docker Compose |
-| [[Domínios de Agent Skills|Dominios-de-Agent-Skills]] | Os 10 domínios oficiais, visibilidade (OFFICIAL/PRIVATE/CLAN), extensibilidade plug-and-play |
+| [[Domínios de Agent Skills|Dominios-de-Agent-Skills]] | As 10 áreas oficiais, área livre, visibilidade (OFFICIAL/PRIVATE/CLAN), extensibilidade plug-and-play |
+| [[Pipeline de IA|Pipeline-de-IA]] | Do dado à resposta: dados sintéticos, RAG, modelo, Quality Gate e medições |
 | [[Segurança|Seguranca]] | Controles implementados e limitações conhecidas |
 | [[Validação e Núcleo Comum|Validacao-e-Nucleo-Comum]] | O que já foi validado (testes, RAG, KPIs) e o checklist de núcleo comum de engenharia (CI/CD, Wiki, análise estática, monitoramento) |
 
@@ -23,7 +24,7 @@ Uma arquitetura modular para registrar, selecionar, coordenar e auditar capacida
 
 ## O que ainda não faz parte da base
 
-- Seleção dinâmica de skills (hoje o roteamento é por correspondência exata de domínio — decisão deliberada de escopo).
+- Seleção dinâmica de skills: hoje a pessoa escolhe os agentes, ou todas as skills ativas rodam.
 - Publicação automática de artefatos.
 - Extração de texto de anexos binários (PDF, DOCX) — só texto puro (UTF-8) é aceito hoje.
 

@@ -15,24 +15,26 @@ Resumo dos controles implementados e limitações conhecidas. Documento completo
 - Rate limit em cadastro/login/renovação/chamadas de modelo, por IP direto (ou `X-Forwarded-For` só quando `TRUSTED_PROXY_IPS` confirma que veio do proxy configurado).
 - `/docs`, `/redoc`, `/openapi.json` desligados em `ENVIRONMENT=production`.
 
-## Autorização (RBAC)
+## Autorização
 
-| Perfil | Permissões principais |
+Desde 14/10/2026 não há papéis de usuário: todo usuário autenticado tem as mesmas permissões, e o acesso é controlado por:
+
+| Recurso | Quem pode |
 |---|---|
-| `USER` | Solicitações próprias, execução de orquestrações |
-| `TECHNICIAN` | Execução + curadoria do catálogo de Agent Skills (criar/importar) |
-| `REVIEWER` | Revisão humana (aprovação/rejeição com justificativa) — **não** executa orquestrações nem vê auditoria (separação de funções) |
-| `ADMIN` | Administração de usuários/perfis, auditoria completa, isento de cota de tokens |
+| Solicitações, orquestrações e revisão humana | Só quem abriu a solicitação |
+| Trilha de auditoria | Cada usuário vê os eventos das próprias solicitações |
+| Agent Skills | Qualquer usuário cria ou importa. Editar, desativar e reativar fica com quem criou (numa skill de clã, também com o dono do clã) |
+| Clãs | Regras por clã; o dono altera as configurações |
 
-Promoção de perfil é restrita a `ADMIN`; alterar o papel de alguém revoga as sessões dessa pessoa.
+Regra completa em [SECURITY.md](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/SECURITY.md#autorização).
 
 ## Segurança da integração com modelos
 
 - Integração desabilitada por padrão; chave só no backend; modelo validado por allowlist.
-- Execução liberada a `USER`/`TECHNICIAN`/`ADMIN` (não `REVIEWER`).
+- Execução liberada a qualquer usuário autenticado, com cota diária de tokens opcional.
 - Mascaramento de senha/token/chave/e-mail antes de qualquer chamada externa.
 - `Trace ID` + `LLM Call ID` para rastreabilidade; hashes persistidos, conteúdo integral não (por padrão).
-- Resposta estruturada validada por Pydantic; aprovação humana obrigatória; nenhuma execução automática de tools.
+- Resposta estruturada validada por Pydantic; revisão humana quando o Quality Gate não aprova; nenhuma execução automática de tools.
 
 ## Agent Skills
 
@@ -40,7 +42,7 @@ Manifesto obrigatório, domínio/responsabilidade definidos, contratos de entrad
 
 ## Limitações conhecidas (antes de produção real)
 
-Confirmação de e-mail, recuperação segura de senha, MFA, OAuth 2.0/OIDC corporativo, rate limit distribuído (Redis), gerenciador de segredos, rotação formal de credenciais, retenção de logs, detecção mais ampla de dado sensível, análise de arquivos enviados, proteção contra prompt injection, **monitoramento e alertas** (ver [[Validação e Núcleo Comum|Validacao-e-Nucleo-Comum]]), testes de invasão, revisão de dependências/imagens, resposta a incidentes, revisão jurídica/LGPD.
+Confirmação de e-mail, MFA, OAuth 2.0/OIDC corporativo, rate limit distribuído (Redis), gerenciador de segredos, rotação formal de credenciais, retenção de logs, detecção mais ampla de dado sensível, análise de arquivos enviados, proteção contra prompt injection, **monitoramento e alertas** (ver [[Validação e Núcleo Comum|Validacao-e-Nucleo-Comum]]), testes de invasão, revisão de dependências/imagens, resposta a incidentes, revisão jurídica/LGPD.
 
 ## Requisitos mínimos de produção
 

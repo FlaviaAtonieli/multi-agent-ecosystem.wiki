@@ -1,6 +1,6 @@
 # Domínios de Agent Skills
 
-O catálogo tem **10 domínios oficiais** hoje. Os 4 primeiros vieram da RFC original; os 6 seguintes foram adicionados em sequência, um por PR empilhada, como prova repetida de extensibilidade plug-and-play.
+O catálogo tem **10 áreas oficiais**, e uma skill também pode declarar qualquer outra área em texto livre, como "Contabilidade". As 4 primeiras vieram da RFC original; as 6 seguintes foram adicionadas em sequência, como prova repetida de extensibilidade plug-and-play.
 
 | # | Domínio (chave) | Nome | Analisa |
 |---|---|---|---|
@@ -19,29 +19,25 @@ O catálogo tem **10 domínios oficiais** hoje. Os 4 primeiros vieram da RFC ori
 
 Dois caminhos, ambos via `register_skill()`:
 
-1. **Pela tela** (`POST /api/v1/agent-skills` — formulário assistido, ou `/agent-skills/import` — upload de `modelo.md`), restrito a `TECHNICIAN`/`ADMIN`. Sempre grava `owner_id` do criador.
-2. **Seed idempotente** (`app/db/seed_agent_skills.py`): garante as Agent Skills OFFICIAL dos 6 domínios novos sem exigir cadastro manual repetido — roda com `owner_id` de um usuário `ADMIN` existente, pula se a skill do domínio já existe.
+1. **Pela tela** (`POST /api/v1/agent-skills`, com formulário assistido, ou `/agent-skills/import`, com upload de `modelo.md`), por qualquer usuário autenticado. Sempre grava `owner_id` do criador.
+2. **Seed idempotente** (`app/db/seed_agent_skills.py`): garante as 10 skills oficiais. As 4 originais ficam sem dono e rodam no próprio servidor MCP; as outras 6 pertencem à conta inicial. Pula a área que já tem skill oficial.
 
 ## Visibilidade
 
 | Visibilidade | Quem enxerga/executa |
 |---|---|
 | `OFFICIAL` (padrão) | Qualquer usuário autenticado |
-| `PRIVATE` | Só o dono + `ADMIN` |
+| `PRIVATE` | Só o dono |
 | `CLAN` | Membros do clã (`clan_id`) associado |
 
-## Extensibilidade: o que muda ao adicionar um domínio novo
+## Extensibilidade: o que muda ao adicionar uma área nova
 
-Checklist real, usado nos 6 domínios mais recentes:
+**Basta criar a skill pela tela e digitar a área.** Ela roda no servidor genérico, guiada pela persona, sem mudança no código.
 
-1. `contracts.py` (`AgenteEmissor.dominio`) e `manifest.py` (`DomainLiteral`, aliases, `DOMAIN_LABELS`) — um `Literal` novo.
-2. Corpus RAG real em `app/rag/fixtures/<domínio>/` — documentos fictícios mas tecnicamente realistas, indexados e recuperados de verdade (sem mock) pelo mesmo pipeline dos domínios originais.
-3. Entrada nova em `seed_agent_skills.py` (nome, objetivo, `persona_instructions`).
-4. Rótulo/opção no frontend (`agentSkillsApi.ts`, `shared.tsx`, `AgentSkillCreatePage.tsx`, `AgentSkillsPage.tsx`).
-5. Teste de execução real de ponta a ponta (ingestão real + retrieval real + chamada real ao OpenRouter).
+Para a área ter evidências próprias, ainda é preciso indexar documentos na base de conhecimento, que hoje só tem documentos técnicos de exemplo. Sem eles, a skill só conta com os anexos da solicitação.
 
-**Nenhuma mudança no núcleo do Orquestrador** (`orchestration_service.py`, `agent_skill_orchestration_service.py`, `quality_gate/service.py`) foi necessária pra nenhum dos 6 domínios — a prova de extensibilidade que o RFC (§5.5, critério 7) pede.
+**Nenhuma mudança no núcleo do Orquestrador** foi necessária para nenhuma das áreas adicionadas: é a prova de extensibilidade prevista na RFC (§5.5).
 
-## Achado arquitetural: executor genérico, não dedicado
+## Dois caminhos de execução
 
-Existem classes `SkillExecutor` dedicadas por domínio (`LegacyCodeSkillExecutor`, `BusinessRulesSkillExecutor`, `ArchitectureSkillExecutor`, `SecuritySkillExecutor`) e servidores MCP próprios em `agent_catalog/mcp_servers/` — mas eles só são selecionados para uma skill com `owner_id=None`, caminho que nenhum endpoint da API cria. **Toda** Agent Skill, inclusive as 10 oficiais, roda hoje pelo `GenericSkillExecutor`, orientado pelo `persona_instructions` do manifesto. Ver [[Arquitetura]] para mais contexto.
+Skills com dono rodam no servidor **genérico** (`GenericSkillExecutor`), guiado pela persona. As 4 oficiais originais ficam sem dono (`owner_id=None`) e rodam nos servidores MCP próprios de `agent_catalog/mcp_servers/` (`LegacyCodeSkillExecutor` e análogos). A escolha fica em `_module_for_skill`, em `mcp_client.py`.
