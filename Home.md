@@ -21,10 +21,12 @@ Uma arquitetura modular para registrar, selecionar, coordenar e auditar capacida
 - [README](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/README.md)
 - [CHANGELOG](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/CHANGELOG.md)
 - [Status do CI](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/actions/workflows/ci.yml)
+- [Documentação da API (OpenAPI)](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/api/README.md)
+- [Situação dos requisitos do portfólio](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/requisitos-portfolio.md)
 
 ## O que ainda não faz parte da base
 
-- Seleção dinâmica de skills: hoje a pessoa escolhe os agentes, ou todas as skills ativas rodam.
+- Seleção automática de skills: o motor de sugestão só sugere, quem escolhe é a pessoa, dentro do clã.
 - Publicação automática de artefatos.
 - Extração de texto de anexos binários (PDF, DOCX) — só texto puro (UTF-8) é aceito hoje.
 

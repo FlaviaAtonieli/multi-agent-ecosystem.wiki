@@ -37,11 +37,13 @@ Usuário autenticado
   -> cria uma solicitação técnica
   -> Trace ID gerado
   -> contexto avaliado -> AWAITING_CONTEXT ou QUALIFIED
+       (40 caracteres, 5 palavras com conteúdo e sem repetição: "TESTE TESTE..." fica barrado)
   -> (se QUALIFIED) execução:
        -> seleção de Agent Skills por domínio solicitado
        -> para cada skill: RAG retrieval -> chamada ao Model Gateway -> resposta estruturada
        -> Quality Gate avalia e aprova ou sinaliza revisão humana
        -> resposta final consolidada
+  -> durante a execução, a pessoa pode interromper (CANCELLED), completar o contexto e executar de novo
   -> cada etapa vira um evento na timeline (RAG_RETRIEVAL_COMPLETED, AGENT_SKILL_SELECTED, ...)
 ```
 

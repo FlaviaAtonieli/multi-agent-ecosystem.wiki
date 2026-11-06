@@ -93,7 +93,8 @@ Fonte: [medição de 21/09/2026](https://github.com/FlaviaAtonieli/multi-agent-e
 | Chunking e ranking dos trechos | Sim, com os mesmos embeddings |
 | Métricas de recuperação | Sim, desde que o provedor mantenha o modelo de embeddings: mesmo gabarito e mesmos documentos |
 | Quality Gate | Sim, para as mesmas respostas das skills |
-| Texto gerado pelo modelo | **Não necessariamente.** Modelos de linguagem variam, e o projeto não fixa `temperature` nem `seed` |
+| Texto gerado pelo modelo | **Não.** Desde 05/11/2026 o projeto fixa `temperature=0` e `seed=42` e guarda os dois em cada chamada, mas a [medição](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/validation/evidence/2026-11-05-reproducibility.md) teve 4 respostas diferentes em 4 tentativas, em 3 modelos gratuitos |
+| Embeddings | Sim. Ficam em cache no banco (`embedding_cache`), então o mesmo texto recebe sempre o mesmo vetor |
 
 Para repetir as medições, rode os testes marcados com `llm` (ver README). Eles exigem uma `OPENROUTER_API_KEY` real e geram custo.
 
@@ -109,3 +110,4 @@ Para repetir as medições, rode os testes marcados com `llm` (ver README). Eles
 - O chunking não considera a estrutura do texto, então um trecho pode cortar uma função ou um parágrafo.
 - A base é compartilhada entre as áreas. Uma skill de outra área, como contabilidade, roda, mas só tem os próprios anexos da solicitação como evidência da área.
 - Os anexos só aceitam texto puro, sem PDF ou DOCX.
+- O modelo às vezes ignora um pedido explícito de arquivos: com o modelo gratuito e trechos reais da base, isso aconteceu em 2 de 13 tentativas (05/11/2026). Por isso o Quality Gate manda para revisão humana quando os arquivos pedidos não vêm. O prompt também reforça a instrução, mas a medição não mostrou diferença: 8 de 8 com o prompt antigo e 8 de 8 com o novo.
