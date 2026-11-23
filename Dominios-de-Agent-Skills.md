@@ -20,7 +20,7 @@ O catálogo tem **10 áreas oficiais**, e uma skill também pode declarar qualqu
 Dois caminhos, ambos via `register_skill()`:
 
 1. **Pela tela** (`POST /api/v1/agent-skills`, com formulário assistido, ou `/agent-skills/import`, com upload de `modelo.md`), por qualquer usuário autenticado. Sempre grava `owner_id` do criador.
-2. **Seed idempotente** (`app/db/seed_agent_skills.py`): garante as 10 skills oficiais. As 4 originais ficam sem dono e rodam no próprio servidor MCP; as outras 6 pertencem à conta inicial. Pula a área que já tem skill oficial.
+2. **Seed idempotente** (`app/db/seed_agent_skills.py`): garante as 10 skills oficiais. As 4 originais ficam sem dono; as outras 6 pertencem à conta inicial. Todas rodam no mesmo executor. Pula a área que já tem skill oficial.
 
 ## Visibilidade
 
@@ -28,16 +28,16 @@ Dois caminhos, ambos via `register_skill()`:
 |---|---|
 | `OFFICIAL` (padrão) | Qualquer usuário autenticado |
 | `PRIVATE` | Só o dono |
-| `CLAN` | Membros do clã (`clan_id`) associado |
+| `CLAN` | Membros do comitê (`clan_id`) associado |
 
 ## Extensibilidade: o que muda ao adicionar uma área nova
 
 **Basta criar a skill pela tela e digitar a área.** Ela roda no servidor genérico, guiada pela persona, sem mudança no código.
 
-Para a área ter evidências próprias, ainda é preciso indexar documentos na base de conhecimento, que hoje só tem documentos técnicos de exemplo. Sem eles, a skill só conta com os anexos da solicitação.
+Para a área ter evidências próprias, o comitê pode adicionar um repositório público do GitHub, que vira base de conhecimento só daquele comitê. Sem isso, a skill conta com a base global de exemplo e com os anexos da solicitação.
 
 **Nenhuma mudança no núcleo do Orquestrador** foi necessária para nenhuma das áreas adicionadas: é a prova de extensibilidade prevista na RFC (§5.5).
 
-## Dois caminhos de execução
+## Um executor para todas
 
-Skills com dono rodam no servidor **genérico** (`GenericSkillExecutor`), guiado pela persona. As 4 oficiais originais ficam sem dono (`owner_id=None`) e rodam nos servidores MCP próprios de `agent_catalog/mcp_servers/` (`LegacyCodeSkillExecutor` e análogos). A escolha fica em `_module_for_skill`, em `mcp_client.py`.
+Toda skill roda no mesmo servidor MCP (`skill_server.py`, com o `SkillExecutor`). O que muda entre as áreas são as instruções da skill e as frases sobre a evidência, guardadas como dados.

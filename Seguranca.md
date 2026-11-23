@@ -23,8 +23,9 @@ Desde 14/10/2026 não há papéis de usuário: todo usuário autenticado tem as 
 |---|---|
 | Solicitações, orquestrações e revisão humana | Só quem abriu a solicitação |
 | Trilha de auditoria | Cada usuário vê os eventos das próprias solicitações |
-| Agent Skills | Qualquer usuário cria ou importa. Editar, desativar e reativar fica com quem criou (numa skill de clã, também com o dono do clã) |
-| Clãs | Regras por clã; o dono altera as configurações |
+| Agent Skills | Qualquer usuário cria ou importa. Editar, desativar e reativar fica com quem criou (numa skill de comitê, também com o dono do comitê) |
+| Comitês | Regras por comitê; o dono altera as configurações |
+| Repositórios do comitê | Mesma regra de quem registra skills no comitê |
 
 Regra completa em [SECURITY.md](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/SECURITY.md#autorização).
 
@@ -36,13 +37,21 @@ Regra completa em [SECURITY.md](https://github.com/FlaviaAtonieli/multi-agent-ec
 - `Trace ID` + `LLM Call ID` para rastreabilidade; hashes persistidos, conteúdo integral não (por padrão).
 - Resposta estruturada validada por Pydantic; revisão humana quando o Quality Gate não aprova; nenhuma execução automática de tools.
 
+## Repositórios do comitê
+
+Só `https://github.com/dono/repositorio`, com download sempre pelo endereço da API do GitHub configurado (sem SSRF). O pacote é lido em memória, nada é gravado em disco nem executado, caminhos `../`, links simbólicos e binários são ignorados, e há limites de download, arquivos, tamanho por arquivo, caracteres e tamanho descompactado.
+
+## Login com GitHub e Google
+
+Com o PR #122, se o login social estiver ligado sem ID ou sem secret, o backend sobe normalmente, desliga só aquele login e registra o motivo no log. Antes, essa configuração incompleta impedia o backend de subir e derrubava o site (aconteceu em 13/11/2026).
+
 ## Agent Skills
 
 Manifesto obrigatório, domínio/responsabilidade definidos, contratos de entrada/saída validados, executor em allowlist, bloqueio de upload/execução arbitrária de código, atuação read-only na PoC.
 
 ## Limitações conhecidas (antes de produção real)
 
-Confirmação de e-mail, MFA, OAuth 2.0/OIDC corporativo, rate limit distribuído (Redis), gerenciador de segredos, rotação formal de credenciais, retenção de logs, detecção mais ampla de dado sensível, análise de arquivos enviados, proteção contra prompt injection, **monitoramento e alertas** (ver [[Validação e Núcleo Comum|Validacao-e-Nucleo-Comum]]), testes de invasão, revisão de dependências/imagens, resposta a incidentes, revisão jurídica/LGPD.
+Confirmação de e-mail, MFA, OAuth 2.0/OIDC corporativo, rate limit distribuído (Redis), gerenciador de segredos, rotação formal de credenciais, retenção de logs, detecção mais ampla de dado sensível, análise de arquivos enviados, proteção contra prompt injection, testes de invasão, revisão de dependências/imagens, resposta a incidentes, revisão jurídica/LGPD.
 
 ## Requisitos mínimos de produção
 

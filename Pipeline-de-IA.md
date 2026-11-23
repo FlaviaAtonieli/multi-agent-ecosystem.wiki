@@ -34,6 +34,8 @@ Documentos da base        Solicitação do usuário
 - Com um sistema conhecido, é possível escrever um gabarito do que deveria ser recuperado e medir o resultado.
 - Os mesmos documentos podem ser usados de novo, o que permite repetir as medições.
 
+**Código real:** além da base global, cada comitê pode adicionar repositórios públicos do GitHub. O código é lido como texto, dividido nas mesmas janelas e indexado só para aquele comitê.
+
 **Limitação:** os resultados mostram o comportamento do pipeline nesses documentos, não em um ambiente corporativo real. Na medição de setembro, os documentos e o gabarito de três áreas foram escritos juntos, o que pode favorecer o resultado.
 
 **Indexação** ([`ingestion.py`](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/backend/app/rag/ingestion.py) e [`seed_knowledge_base.py`](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/backend/app/db/seed_knowledge_base.py)):
@@ -52,7 +54,8 @@ Antes de qualquer chamada externa, [`llm/security.py`](https://github.com/Flavia
 
 [`retriever.py`](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/backend/app/rag/retriever.py) gera o embedding da consulta (problema, objetivo, contexto e nome da área), calcula a similaridade de cosseno com todos os trechos e devolve os 3 melhores.
 
-- **Sem filtro por área:** todos os trechos competem no mesmo ranking, e o nome da área só influencia o texto da consulta.
+- **Escopo por comitê:** entram a base global e os repositórios do comitê da solicitação, nunca os de outro comitê.
+- **Sem filtro por área:** dentro desse escopo, todos os trechos competem no mesmo ranking, e o nome da área só influencia o texto da consulta.
 - **Sem índice vetorial:** a busca percorre todos os trechos em memória. Funciona no volume atual, mas não escala para uma base grande.
 
 ## 4. Modelo de linguagem
@@ -69,7 +72,7 @@ Cada Agent Skill é chamada por meio do protocolo MCP e faz uma chamada à OpenR
 
 ## 6. Validação
 
-A qualidade da recuperação foi medida com um gabarito manual, usando Precision@3, Recall@3 e MRR ([`evaluation.py`](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/backend/app/rag/evaluation.py)). Este tipo de pipeline não treina modelo, então k-fold e holdout não se aplicam: a técnica adequada é comparar o que foi recuperado com o gabarito.
+A qualidade da recuperação foi medida com um gabarito manual, usando Precision@3, Recall@3 e MRR ([`evaluation.py`](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/backend/app/rag/evaluation.py)). Este tipo de pipeline não treina modelo, então k-fold e holdout não se aplicam à recuperação: a técnica adequada é comparar o que foi recuperado com o gabarito. O único número ajustado com dados, o limite do motor de sugestão, foi escolhido por k-fold: acurácia balanceada média de 0,958 nas partes que não participaram da escolha, com o modelo de embeddings gratuito ([medição](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/validation/evidence/2026-11-07-suggestion-threshold-kfold.md)).
 
 | Área | Perguntas | Precision@3 | Recall@3 | MRR |
 |---|---:|---:|---:|---:|
@@ -80,10 +83,14 @@ A qualidade da recuperação foi medida com um gabarito manual, usando Precision
 
 Fonte: [medição de 21/09/2026](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/validation/evidence/2026-09-rag-multi-domain-quality-validation.md). `test_retrieval_quality_against_ground_truth` falha se a qualidade cair abaixo dos limites fixados.
 
+As outras 6 áreas foram medidas em 06/11/2026 com um modelo de embeddings gratuito ([tabela completa](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/architecture/ai-pipeline.md)).
+
+**Avaliação humana:** cada resposta de agente pode ser marcada como útil ou não útil, com motivo, e o Grafana mostra a taxa de aprovação por área, por confiança declarada e o que passou pelo Quality Gate sem ser útil. É a percepção de quem usou, não uma acurácia contra gabarito, e por enquanto tem poucas avaliações.
+
 **O que ainda não foi medido:**
 
-- As outras 6 áreas oficiais.
-- A qualidade da resposta final do modelo: as medições cobrem a recuperação.
+- As 6 áreas mais recentes com o modelo de embeddings pago.
+- A qualidade da resposta final com volume de avaliações humanas.
 - Os KPIs da RFC com o código e o modelo atuais. A [rodada de agosto](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/validation/evidence/2026-08-m7-kpi-measurement.md) usou um modelo gratuito e execução em sequência.
 
 ## Reprodutibilidade
@@ -95,6 +102,7 @@ Fonte: [medição de 21/09/2026](https://github.com/FlaviaAtonieli/multi-agent-e
 | Quality Gate | Sim, para as mesmas respostas das skills |
 | Texto gerado pelo modelo | **Não.** Desde 05/11/2026 o projeto fixa `temperature=0` e `seed=42` e guarda os dois em cada chamada, mas a [medição](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/validation/evidence/2026-11-05-reproducibility.md) teve 4 respostas diferentes em 4 tentativas, em 3 modelos gratuitos |
 | Embeddings | Sim. Ficam em cache no banco (`embedding_cache`), então o mesmo texto recebe sempre o mesmo vetor |
+| Conteúdo gerado pelo modelo | **Em boa parte.** O texto muda, mas as repetições têm similaridade média de 0,79 a 0,84 entre si, contra no máximo 0,50 com a resposta a outra pergunta ([medição](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/validation/evidence/2026-11-07-content-repeatability.md)) |
 
 Para repetir as medições, rode os testes marcados com `llm` (ver README). Eles exigem uma `OPENROUTER_API_KEY` real e geram custo.
 
@@ -108,6 +116,7 @@ Para repetir as medições, rode os testes marcados com `llm` (ver README). Eles
 ## Limitações conhecidas
 
 - O chunking não considera a estrutura do texto, então um trecho pode cortar uma função ou um parágrafo.
-- A base é compartilhada entre as áreas. Uma skill de outra área, como contabilidade, roda, mas só tem os próprios anexos da solicitação como evidência da área.
+- A base global é compartilhada entre as áreas. Uma skill de outra área, como contabilidade, conta com os anexos da solicitação e com os repositórios do comitê.
+- Os repositórios entram como janelas de texto, sem a estrutura do código. O grafo do código é trabalho futuro.
 - Os anexos só aceitam texto puro, sem PDF ou DOCX.
 - O modelo às vezes ignora um pedido explícito de arquivos: com o modelo gratuito e trechos reais da base, isso aconteceu em 2 de 13 tentativas (05/11/2026). Por isso o Quality Gate manda para revisão humana quando os arquivos pedidos não vêm. O prompt também reforça a instrução, mas a medição não mostrou diferença: 8 de 8 com o prompt antigo e 8 de 8 com o novo.
