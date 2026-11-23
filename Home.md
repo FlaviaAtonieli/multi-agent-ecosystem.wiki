@@ -15,15 +15,5 @@ Cada solicitação é respondida pelas Agent Skills de um **comitê** (o grupo d
 - [Documentação da API (OpenAPI)](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/api/README.md)
 - [Situação dos requisitos do portfólio](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/requisitos-portfolio.md)
 - [Decisões de arquitetura](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/architecture/decisions.md)
-- [Grafana em produção](https://multi-agent-ecosystem-monitor.azurewebsites.net) (pede login)
-
-## O que ainda não faz parte da base
-
-- Seleção automática de skills: o motor de sugestão só sugere, quem escolhe é a pessoa, dentro do comitê.
-- Grafo do código dos repositórios e Agente do Repositório (trabalho futuro, desenhado no Apêndice J da RFC).
-- Publicação automática de artefatos.
-- Extração de texto de anexos binários (PDF, DOCX) — só texto puro (UTF-8) é aceito hoje.
-
-> Até novembro de 2026, o comitê se chamava **clã**. No código, no banco e na API o nome continua `clan`.
-
-> O RFC acadêmico permanece como a especificação principal do projeto. Este Wiki e os documentos do repositório registram o que já foi implementado e as limitações conhecidas da PoC.
+- [Grafana em produção](https://multi-agent-ecosystem-monitor.azurewebsites.net/?from=now-6h&to=now&timezone=browser&refresh=30s) (pede login)
+- [Sonar] (https://sonarcloud.io/organizations/flaviaatonieli/projects)
