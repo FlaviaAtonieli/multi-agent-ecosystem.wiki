@@ -17,4 +17,3 @@ Cada solicitação é respondida pelas Agent Skills de um **comitê** (o grupo d
 - [Decisões de arquitetura](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/architecture/decisions.md)
 - [Grafana em produção](https://multi-agent-ecosystem-monitor.azurewebsites.net/?from=now-6h&to=now&timezone=browser&refresh=30s) (pede login)
 - [Sonar](https://sonarcloud.io/organizations/flaviaatonieli/projects)
-- [Documentação de APIs swagger](https://petstore.swagger.io/?url=https://raw.githubusercontent.com/FlaviaAtonieli/multi-agent-ecosystem/main/docs/api/openapi.json#/)
