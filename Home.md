@@ -10,7 +10,6 @@ Cada solicitação é respondida pelas Agent Skills de um **comitê** (o grupo d
 
 - [Repositório no GitHub](https://github.com/FlaviaAtonieli/multi-agent-ecosystem)
 - [README](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/README.md)
-- [CHANGELOG](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/CHANGELOG.md)
 - [Status do CI](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/actions/workflows/ci.yml)
 - [Documentação da API (OpenAPI)](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/api/README.md)
 - [Situação dos requisitos do portfólio](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/requisitos-portfolio.md)
