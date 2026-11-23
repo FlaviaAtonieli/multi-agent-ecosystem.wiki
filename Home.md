@@ -16,4 +16,4 @@ Cada solicitação é respondida pelas Agent Skills de um **comitê** (o grupo d
 - [Situação dos requisitos do portfólio](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/requisitos-portfolio.md)
 - [Decisões de arquitetura](https://github.com/FlaviaAtonieli/multi-agent-ecosystem/blob/main/docs/architecture/decisions.md)
 - [Grafana em produção](https://multi-agent-ecosystem-monitor.azurewebsites.net/?from=now-6h&to=now&timezone=browser&refresh=30s) (pede login)
-- [Sonar] (https://sonarcloud.io/organizations/flaviaatonieli/projects)
+- [Sonar](https://sonarcloud.io/organizations/flaviaatonieli/projects)
