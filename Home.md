@@ -6,17 +6,6 @@ Uma arquitetura modular para registrar, selecionar, coordenar e auditar capacida
 
 Cada solicitação é respondida pelas Agent Skills de um **comitê** (o grupo de especialistas escolhido), e cada skill roda isolada, como servidor MCP. A resposta passa pelo Quality Gate e, quando preciso, por revisão humana. O comitê pode ter repositórios públicos do GitHub como base de conhecimento, e cada resposta de agente pode ser avaliada como útil ou não útil.
 
-## Por onde começar
-
-| Página | O que tem |
-|---|---|
-| [[Arquitetura]] | Componentes do sistema (Orquestrador, Agent Skills, RAG, Quality Gate, Model Gateway) e como se conectam |
-| [[Como Rodar Localmente|Como-Rodar-Localmente]] | Setup passo a passo com Docker Compose |
-| [[Domínios de Agent Skills|Dominios-de-Agent-Skills]] | As 10 áreas oficiais, área livre, visibilidade (oficial, privada ou do comitê), extensibilidade plug-and-play |
-| [[Pipeline de IA|Pipeline-de-IA]] | Do dado à resposta: dados sintéticos, RAG, modelo, Quality Gate e medições |
-| [[Segurança|Seguranca]] | Controles implementados e limitações conhecidas |
-| [[Validação e Núcleo Comum|Validacao-e-Nucleo-Comum]] | O que já foi validado (testes, RAG, KPIs) e o checklist de núcleo comum de engenharia (CI/CD, Wiki, análise estática, monitoramento) |
-
 ## Links rápidos
 
 - [Repositório no GitHub](https://github.com/FlaviaAtonieli/multi-agent-ecosystem)
